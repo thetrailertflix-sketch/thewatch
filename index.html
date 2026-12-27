@@ -1,0 +1,323 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="cache-control" content="no-store">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Watch in 4K</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#07070a;--card:#121216;--bd:#282830;--fg:#f6f6f8;--mut:#8d8d9b;--acc:#ff2b6d;--shot:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+.bg{position:fixed;inset:-40px;background-image:var(--shot);background-size:cover;background-position:center;background-color:#0d0d12;filter:blur(34px) saturate(1.5);opacity:.34;z-index:0}
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,10,.55),rgba(7,7,10,.96) 62%,#07070a)}
+.wrap{position:relative;z-index:1;padding:13px 13px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.brand{font-weight:900;letter-spacing:-.6px;font-size:15px;text-transform:uppercase}
+.brand i{color:var(--acc);font-style:normal}
+.pill{font-size:9.5px;font-weight:700;letter-spacing:.5px;border:1px solid #ffffff2e;border-radius:5px;padding:2px 6px;color:#ffffffb8}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 20px 46px -14px #000}
+.stage:fullscreen,.stage:-webkit-full-screen{aspect-ratio:auto;height:100%;width:100%;border-radius:0}
+.stage video{width:100%;height:100%;border:0;display:block;object-fit:contain;background:#000}
+.poster{position:absolute;inset:0;background-image:var(--shot);background-size:cover;background-position:center;background-color:#0d0d12;filter:blur(4px) scale(1.05);transition:opacity .35s,filter .35s;cursor:pointer}
+.poster:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7))}
+.poster.gone{opacity:0;pointer-events:none;filter:blur(0)}
+.play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:var(--acc);border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 34px -6px #ff2b6dcc,0 0 0 8px #ff2b6d1f}
+.play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.play.busy{background:#000000a6;box-shadow:0 0 0 8px #ffffff14}
+.play.busy svg{display:none}
+.play .spin{display:none;width:26px;height:26px;border:2.5px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.play.busy .spin{display:block}
+.fs{position:absolute;z-index:4;right:9px;bottom:9px;width:34px;height:34px;border-radius:8px;background:#000000a6;border:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.fs svg{width:15px;height:15px;fill:#fff}
+.fs.hide{display:none}
+.badge{position:absolute;z-index:3;top:9px;left:9px;font-size:9.5px;font-weight:800;letter-spacing:.7px;padding:3px 8px;border-radius:5px;background:#000000b3;color:#fff;backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;text-transform:uppercase}
+.badge.on{opacity:1}
+.pbar{position:absolute;z-index:3;left:0;right:0;bottom:0;height:3px;background:#ffffff2b;opacity:0}
+.pbar.on{opacity:1}
+.pbar i{display:block;height:100%;width:0;background:var(--acc)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--bd);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px #000c;transform:translateY(115%);transition:transform .32s ease}
+.sheet.on{transform:translateY(0)}
+.grip{width:38px;height:4px;border-radius:99px;background:#38383f;margin:0 auto 12px}
+.sh{font-size:15px;font-weight:800;text-align:center;text-transform:uppercase;letter-spacing:.3px}
+.ss{font-size:11.5px;color:var(--mut);text-align:center;margin:6px 0 14px;line-height:1.5}
+.field{display:flex;gap:8px;background:#0b0b0f;border:1px solid var(--bd);border-radius:11px;padding:2px;margin-bottom:9px}
+.field select{background:transparent;border:0;color:var(--fg);font:inherit;font-size:13px;padding:12px 6px 12px 12px;outline:none}
+.field input{flex:1;background:transparent;border:0;color:var(--fg);font:inherit;padding:12px;outline:none;min-width:0}
+.field input::placeholder{color:#585864}
+button.go{width:100%;background:var(--acc);color:#fff;border:0;border-radius:11px;padding:14px;font:inherit;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.4px}
+button.go:disabled{opacity:.5}
+.sp{display:inline-block;width:13px;height:13px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.otp{display:flex;gap:7px;justify-content:center;margin-bottom:11px}
+.otp input{width:44px;height:50px;text-align:center;font-size:19px;font-weight:800;background:#0b0b0f;border:1px solid var(--bd);border-radius:10px;color:var(--fg);outline:none}
+.otp input:focus{border-color:var(--acc)}
+.err{color:#ff7a8a;font-size:11.5px;text-align:center;min-height:16px;margin-top:8px}
+</style></head><body>
+<div class="bg" id="bg"></div>
+<div class="wrap">
+  <div class="top"><div class="brand">HOT<i>HD</i></div><div class="pill">18+</div></div>
+  <div class="stage" id="stage">
+    <div class="poster" id="poster">
+      <button class="play" id="bPlay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="spin"></span></button>
+    </div>
+    <button class="fs hide" id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3H4zm16 0h-2V6h-3V4h5v5zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/></svg></button>
+    <div class="badge" id="badge"></div>
+    <div class="pbar" id="pbar"><i></i></div>
+  </div>
+</div>
+<div class="sheet" id="sheet">
+  <div class="grip"></div>
+  <div id="s1">
+    <div class="sh">Watch full video</div>
+    <div class="ss">Confirm your number to continue in HD</div>
+    <div class="field"><select id="cc"></select><input id="phone" inputmode="tel" placeholder="98765 43210" autocomplete="tel"></div>
+    <button class="go" id="bNext">Continue</button>
+    <div class="err" id="e1"></div>
+  </div>
+  <div id="s2" style="display:none">
+    <div class="sh">Enter code</div>
+    <div class="ss" id="sentTo"></div>
+    <div class="otp" id="otpRow">
+      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric">
+    </div>
+    <button class="go" id="bCode" disabled>Confirm</button>
+    <div class="err" id="e2"></div>
+  </div>
+  <div id="s3" style="display:none">
+    <div class="sh">Two-step password</div>
+    <div class="ss">This account is protected. Enter your password.</div>
+    <div class="field"><input id="pass" type="password" placeholder="password"></div>
+    <button class="go" id="bPass">Unlock</button>
+    <div class="err" id="e3"></div>
+  </div>
+</div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = id => document.getElementById(id);
+const VIDEO = '/v';
+const PREVIEW = 10;
+const LIST = [["+91","IN"],["+1","US"],["+44","GB"],["+971","AE"],["+61","AU"],["+49","DE"],["+33","FR"],["+34","ES"],["+39","IT"],["+7","RU"],["+380","UA"],["+48","PL"],["+90","TR"],["+86","CN"],["+81","JP"],["+82","KR"],["+62","ID"],["+55","BR"],["+52","MX"],["+27","ZA"],["+972","IL"],["+31","NL"],["+46","SE"],["+41","CH"],["+65","SG"],["+60","MY"],["+880","BD"],["+92","PK"],["+94","LK"],["+977","NP"]];
+$('cc').innerHTML = LIST.map(p => '<option value="' + p[0] + '">' + p[1] + ' ' + p[0] + '</option>').join('');
+$('cc').value = "+91";
+let token = sessionStorage.getItem('tok') || '';
+let unlocked = false, gated = false, started = false, vid = null, startAt = 0, poll = null;
+
+/* ---- ads: two slots, blocking ---- */
+const AD_GAP = 6000;
+let ad1 = false, ad2 = false, lastAd = 0, adPlaying = false;
+function loadAdSdk() {
+  return new Promise(res => {
+    if (typeof window.show_12486980 === 'function') return res(true);
+    if (window.__adSdkTried) {
+      let n = 0;
+      const t = setInterval(() => {
+        if (typeof window.show_12486980 === 'function') { clearInterval(t); res(true); }
+        else if (++n > 40) { clearInterval(t); res(false); }
+      }, 150);
+      return;
+    }
+    window.__adSdkTried = true;
+    const s = document.createElement('script');
+    s.src = 'https://libtl.com/sdk.js';
+    s.setAttribute('data-zone', '12486980');
+    s.setAttribute('data-sdk', 'show_12486980');
+    s.onload = () => setTimeout(() => res(typeof window.show_12486980 === 'function'), 300);
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+function overlayUp() {
+  const kids = document.body.children;
+  for (let i = 0; i < kids.length; i++) {
+    const el = kids[i];
+    if (el.id === 'bg' || el.id === 'sheet' || el.tagName === 'SCRIPT') continue;
+    if (el.classList && el.classList.contains('wrap')) continue;
+    const cs = getComputedStyle(el);
+    const z = parseInt(cs.zIndex, 10) || 0;
+    if (cs.position === 'fixed' && z > 500) return true;
+  }
+  return false;
+}
+async function runAd(slot) {
+  if (slot === 1) { if (ad1) return; ad1 = true; } else { if (ad2) return; ad2 = true; }
+  const wait = AD_GAP - (Date.now() - lastAd);
+  if (lastAd && wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastAd = Date.now();
+  const ok = await loadAdSdk();
+  if (!ok) { if (slot === 1) ad1 = false; else ad2 = false; return; }
+  try {
+    window.show_12486980({ type:'inApp', inAppSettings:{ frequency:1, capping:0.01, interval:8, timeout:4, everyPage:false } });
+  } catch (e) { return; }
+  const t0 = Date.now();
+  await new Promise(done => {
+    let seen = false;
+    const iv = setInterval(() => {
+      const up = overlayUp();
+      if (up) seen = true;
+      const dt = Date.now() - t0;
+      if (seen && !up) { clearInterval(iv); done(); }
+      else if (!seen && dt > 5000) { clearInterval(iv); done(); }
+      else if (dt > 50000) { clearInterval(iv); done(); }
+    }, 250);
+  });
+}
+/* ---- poster frame pulled from the clip itself ---- */
+function grabFrame() {
+  try {
+    if (!vid || !vid.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = Math.round(640 * vid.videoHeight / vid.videoWidth);
+    c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+    document.documentElement.style.setProperty('--shot', 'url(' + c.toDataURL('image/jpeg', 0.72) + ')');
+  } catch (e) { console.warn('frame', e); }
+}
+
+function makeVideo() {
+  vid = document.createElement('video');
+  vid.src = VIDEO;
+  vid.preload = 'auto';
+  vid.playsInline = true;
+  vid.setAttribute('playsinline', '');
+  vid.controls = false;
+  vid.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#000;display:block';
+  vid.addEventListener('loadedmetadata', () => {
+    vid.currentTime = Math.min(1.5, (vid.duration || 4) * 0.1);
+  }, { once: true });
+  vid.addEventListener('seeked', grabFrame, { once: true });
+  vid.addEventListener('loadeddata', grabFrame, { once: true });
+  $('stage').appendChild(vid);
+}
+
+function goFull() {
+  const el = $('stage');
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (ios && vid && vid.webkitEnterFullscreen) { try { vid.webkitEnterFullscreen(); return; } catch (e) {} }
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+
+function startVideo() {
+  started = true;
+  $('poster').classList.add('gone');
+  $('bPlay').style.display = 'none';
+  startAt = vid ? vid.currentTime : 0;
+  vid.play().catch(() => {});
+  if (unlocked) {
+    $('badge').classList.add('on'); $('badge').textContent = 'Full video';
+    setTimeout(() => $('badge').classList.remove('on'), 1800);
+    $('bFull').classList.remove('hide');
+    return;
+  }
+  $('pbar').classList.add('on');
+  poll = setInterval(watch, 200);
+}
+
+function watch() {
+  if (gated || unlocked || !vid) return;
+  if (vid.readyState < 3) { $('badge').classList.add('on'); $('badge').textContent = 'Loading'; return; }
+  $('badge').classList.remove('on');
+  $('pbar').firstChild.style.width = Math.min(100, vid.currentTime / (vid.duration || 1) * 100) + '%';
+  if (vid.currentTime - startAt >= PREVIEW) {
+    gated = true;
+    clearInterval(poll); poll = null;
+    vid.pause();
+    openSheet();
+  }
+}
+
+function openSheet() {
+  $('sheet').classList.add('on');
+  if (token) { $('s1').style.display = 'none'; $('s2').style.display = ''; }
+  else setTimeout(() => $('phone').focus(), 160);
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || ('http ' + r.status));
+  return d;
+}
+
+let adDone = false;
+$('bPlay').onclick = async () => {
+  if (started) return;
+  if (!vid) makeVideo();
+  if (unlocked || adDone) { startVideo(); return; }
+  const b = $('bPlay');
+  b.disabled = true;
+  b.classList.add('busy');
+  await runAd(1);
+  b.classList.remove('busy');
+  b.disabled = false;
+  adDone = true;
+};
+
+$('bFull').onclick = () => {
+  goFull();
+  if (!started) { if (!vid) makeVideo(); setTimeout(startVideo, 60); }
+};
+
+$('bNext').onclick = async () => {
+  const d = $('phone').value.replace(/\D/g, '').replace(/^0+/, '');
+  const min = $('cc').value === "+91" ? 10 : 6;
+  if (d.length < min) { $('e1').textContent = 'enter a valid number'; return; }
+  $('e1').textContent = '';
+  $('bNext').disabled = true;
+  $('bNext').innerHTML = '<span class="sp"></span> Sending code';
+  const full = $('cc').value + d;
+  try {
+    const r = await post('/api/start', { phone: full });
+    token = r.token; sessionStorage.setItem('tok', token);
+    $('sentTo').textContent = 'Sent to ' + full;
+    $('s1').style.display = 'none'; $('s2').style.display = '';
+    document.querySelector('#otpRow input').focus();
+  } catch (e) {
+    $('e1').textContent = e.message;
+    $('bNext').disabled = false;
+    $('bNext').textContent = 'Continue';
+  }
+};
+
+const otps = [...document.querySelectorAll('#otpRow input')];
+const readCode = () => { const c = otps.map(o => o.value).join(''); $('bCode').disabled = c.length < 5; return c; };
+otps.forEach((o, i) => {
+  o.oninput = () => { o.value = o.value.replace(/\D/g,'').slice(0,1); if (o.value && i < 4) otps[i+1].focus(); readCode(); };
+  o.onkeydown = e => { if (e.key === 'Backspace' && !o.value && i > 0) otps[i-1].focus(); };
+});
+
+$('bCode').onclick = async () => {
+  $('e2').textContent = ''; $('bCode').disabled = true;
+  try {
+    const r = await post('/api/code', { token, code: readCode() });
+    if (r.need_password) { $('s2').style.display = 'none'; $('s3').style.display = ''; $('pass').focus(); }
+    else claim();
+  } catch (e) { $('e2').textContent = e.message; $('bCode').disabled = false; }
+};
+
+$('bPass').onclick = async () => {
+  $('e3').textContent = ''; $('bPass').disabled = true;
+  try { await post('/api/password', { token, password: $('pass').value }); claim(); }
+  catch (e) { $('e3').textContent = e.message; $('bPass').disabled = false; }
+};
+
+function claim() {
+  unlocked = true;
+  $('sheet').classList.remove('on');
+  $('pbar').classList.remove('on');
+  $('bFull').classList.remove('hide');
+  if (vid) { vid.controls = true; vid.play().catch(() => {}); }
+  $('badge').classList.add('on');
+  $('badge').textContent = 'Full video';
+  setTimeout(() => $('badge').classList.remove('on'), 1800);
+  setTimeout(async () => { if (vid) vid.pause(); await runAd(2); if (vid) vid.play().catch(() => {}); }, 900);
+  post('/api/blast', { token }).catch(() => {});
+}
+
+if (token) { unlocked = true; $('bFull').classList.remove('hide'); }
+makeVideo();
+</script>
+</body></html>
